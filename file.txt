@@ -1,0 +1,9 @@
+venv\Scripts\activate
+
+uvicorn app.main:app --reload
+
+
+\c student_db
+\dt
+\d users
+\q

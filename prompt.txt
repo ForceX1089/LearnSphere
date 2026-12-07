@@ -1,0 +1,335 @@
+# LearnSphere - Synthèse des fonctionnalités backend
+
+Ce document résume l’état actuel du projet pour aider Claude AI à comprendre ce qui existe déjà.
+
+## 1) Vue d’ensemble
+
+LearnSphere est une API FastAPI pour une application d’aide aux étudiants.  
+Le backend permet aujourd’hui de :
+
+- gérer des matières (subjects)
+- gérer des sujets / chapitres (topics)
+- téléverser des documents PDF
+- extraire le texte des PDFs
+- découper les documents en chunks
+- indexer les chunks dans Chroma
+- rechercher des informations dans les documents
+- poser des questions à l’IA à partir des documents
+- générer des quiz
+- générer des flashcards
+- générer des résumés pédagogiques
+- gérer des conversations / chat IA avec historique
+- suivre la progression d’un étudiant sur un sujet
+- analyser un CV et générer des questions d’entretien
+
+## 2) Structure principale du backend
+
+- [backend/app/main.py](backend/app/main.py) : point d’entrée FastAPI
+- [backend/app/features/subjects](backend/app/features/subjects) : matières
+- [backend/app/features/topics](backend/app/features/topics) : sujets / chapitres
+- [backend/app/features/documents](backend/app/features/documents) : documents PDF
+- [backend/app/features/document_processing](backend/app/features/document_processing) : extraction PDF et découpage
+- [backend/app/features/vector_store](backend/app/features/vector_store) : indexation et recherche vectorielle
+- [backend/app/features/ai](backend/app/features/ai) : IA, quiz, résumé
+- [backend/app/features/conversations](backend/app/features/conversations) : chat historique
+- [backend/app/features/flashcards](backend/app/features/flashcards) : cartes mémoire
+- [backend/app/features/quizzes](backend/app/features/quizzes) : quiz
+- [backend/app/features/user_topic_progress](backend/app/features/user_topic_progress) : progression
+- [backend/app/features/cvs](backend/app/features/cvs) : CV et préparation entretien
+- [backend/app/features/users/model.py](backend/app/features/users/model.py) : modèle utilisateur
+
+## 3) Fonctionnalités déjà présentes
+
+### 3.1 Matières
+Module : [backend/app/features/subjects](backend/app/features/subjects)
+
+Fonctionnalités :
+- créer une matière
+- lister les matières
+- voir une matière
+
+Routes :
+- POST /subjects
+- GET /subjects
+- GET /subjects/{subject_id}
+
+### 3.2 Sujets / chapitres
+Module : [backend/app/features/topics](backend/app/features/topics)
+
+Fonctionnalités :
+- créer un sujet
+- lister les sujets d’une matière
+- consulter un sujet
+- modifier un sujet
+- supprimer un sujet
+
+Routes :
+- POST /topics
+- GET /topics/subject/{subject_id}
+- GET /topics/{topic_id}
+- PUT /topics/{topic_id}
+- DELETE /topics/{topic_id}
+
+### 3.3 Documents PDF
+Module : [backend/app/features/documents](backend/app/features/documents)
+
+Fonctionnalités :
+- téléverser un document PDF
+- lister les documents d’une matière
+- récupérer un document
+- supprimer un document
+
+Routes :
+- POST /documents
+- GET /documents/subject/{subject_id}
+- GET /documents/{document_id}
+- DELETE /documents/{document_id}
+
+### 3.4 Traitement documentaire
+Module : [backend/app/features/document_processing](backend/app/features/document_processing)
+
+Fonctionnalités :
+- extraire le texte d’un PDF
+- découper le texte en chunks
+- traiter un document complet pour l’indexer dans le vector store
+
+Routes :
+- POST /document-processing/{document_id}/extract
+- POST /document-processing/{document_id}/process
+
+### 3.5 Vector store / recherche
+Module : [backend/app/features/vector_store](backend/app/features/vector_store)
+
+Fonctionnalités :
+- indexer les chunks d’un document dans Chroma
+- rechercher des documents/chunks par requête
+
+Routes :
+- POST /vector-store/documents/{document_id}/index
+- GET /vector-store/search
+
+### 3.6 Assistant IA
+Module : [backend/app/features/ai](backend/app/features/ai)
+
+Fonctionnalités :
+- répondre à une question sur un sujet ou un document
+- générer un quiz à partir du contenu
+- générer un résumé pédagogique
+
+Routes :
+- POST /ai/ask
+- POST /ai/generate-quiz
+- POST /ai/generate-summary
+
+### 3.7 Conversations / chat
+Module : [backend/app/features/conversations](backend/app/features/conversations)
+
+Fonctionnalités :
+- créer une conversation
+- récupérer une conversation
+- ajouter un message
+- récupérer les messages
+- chat avec l’IA en contexte historique
+
+Routes :
+- POST /conversations
+- GET /conversations/{conversation_id}
+- POST /conversations/{conversation_id}/messages
+- GET /conversations/{conversation_id}/messages
+- POST /conversations/{conversation_id}/chat
+
+### 3.8 Flashcards
+Module : [backend/app/features/flashcards](backend/app/features/flashcards)
+
+Fonctionnalités :
+- créer une flashcard manuellement
+- lister les flashcards d’une matière
+- récupérer une flashcard
+- modifier une flashcard
+- supprimer une flashcard
+- générer des flashcards via IA
+- sauvegarder les flashcards générées
+
+Routes :
+- POST /flashcards
+- GET /flashcards/subject/{subject_id}
+- GET /flashcards/{flashcard_id}
+- PUT /flashcards/{flashcard_id}
+- DELETE /flashcards/{flashcard_id}
+- POST /flashcards/generate-flashcards
+- POST /flashcards/save-generated
+
+### 3.9 Quiz
+Module : [backend/app/features/quizzes](backend/app/features/quizzes)
+
+Fonctionnalités :
+- créer un quiz manuellement
+- lister les quiz par matière
+- récupérer un quiz avec ses questions
+- soumettre un quiz et calculer le score
+- supprimer un quiz
+- enregistrer un quiz généré par l’IA
+
+Routes :
+- POST /quizzes
+- GET /quizzes/subject/{subject_id}
+- GET /quizzes/{quiz_id}
+- POST /quizzes/{quiz_id}/submit
+- DELETE /quizzes/{quiz_id}
+- POST /quizzes/save-generated
+
+### 3.10 Progression utilisateur
+Module : [backend/app/features/user_topic_progress](backend/app/features/user_topic_progress)
+
+Fonctionnalités :
+- créer ou récupérer la progression d’un étudiant sur un sujet
+- mettre à jour le niveau de maîtrise
+- mettre à jour le nombre de révisions
+
+Routes :
+- GET /topics/{topic_id}/progress
+- PUT /topics/{topic_id}/progress
+
+### 3.11 CV / préparation entretien
+Module : [backend/app/features/cvs](backend/app/features/cvs)
+
+Fonctionnalités :
+- téléverser un CV
+- lister les CV d’un utilisateur
+- récupérer un CV
+- supprimer un CV
+- analyser un CV avec l’IA
+- générer des questions d’entretien à partir d’un CV et d’un poste ciblé
+
+Routes :
+- POST /cvs
+- GET /cvs/user/{user_id}
+- GET /cvs/{cv_id}
+- DELETE /cvs/{cv_id}
+- POST /cvs/{cv_id}/analyze
+- POST /cvs/{cv_id}/interview
+
+
+## 4) Étapes Flutter déjà effectuées
+
+J’ai déjà fait les étapes suivantes pour démarrer la partie Flutter de l’application :
+
+```bash
+flutter doctor
+flutter devices
+flutter create .
+flutter pub add http
+flutter pub add file_picker
+start ms-settings:developers
+flutter pub get
+flutter run -d windows
+
+
+## 6) Arborescence du projet
+
+Voici la structure globale du projet LearnSphere :
+
+```text
+LearnSphere/
+├── README.md
+├── file.txt
+├── prompt.txt
+├── backend/
+│   ├── requirements.txt
+│   ├── app/
+│   │   ├── main.py
+│   │   ├── core/
+│   │   │   └── config.py
+│   │   ├── database/
+│   │   │   ├── base.py
+│   │   │   └── connection.py
+│   │   └── features/
+│   │       ├── ai/
+│   │       │   ├── ollama.py
+│   │       │   ├── router.py
+│   │       │   ├── schema.py
+│   │       │   └── service.py
+│   │       ├── conversations/
+│   │       │   ├── model.py
+│   │       │   ├── repository.py
+│   │       │   ├── router.py
+│   │       │   ├── schema.py
+│   │       │   └── service.py
+│   │       ├── cvs/
+│   │       │   ├── ai_service.py
+│   │       │   ├── model.py
+│   │       │   ├── repository.py
+│   │       │   ├── router.py
+│   │       │   ├── schema.py
+│   │       │   └── service.py
+│   │       ├── document_processing/
+│   │       │   ├── router.py
+│   │       │   └── service.py
+│   │       ├── documents/
+│   │       │   ├── model.py
+│   │       │   ├── repository.py
+│   │       │   ├── router.py
+│   │       │   ├── schema.py
+│   │       │   └── service.py
+│   │       ├── flashcards/
+│   │       │   ├── model.py
+│   │       │   ├── repository.py
+│   │       │   ├── router.py
+│   │       │   ├── schema.py
+│   │       │   └── service.py
+│   │       ├── quizzes/
+│   │       │   ├── model.py
+│   │       │   ├── repository.py
+│   │       │   ├── router.py
+│   │       │   ├── schema.py
+│   │       │   └── service.py
+│   │       ├── subjects/
+│   │       │   ├── model.py
+│   │       │   ├── repository.py
+│   │       │   ├── router.py
+│   │       │   ├── schema.py
+│   │       │   └── service.py
+│   │       ├── topics/
+│   │       │   ├── model.py
+│   │       │   ├── repository.py
+│   │       │   ├── router.py
+│   │       │   ├── schema.py
+│   │       │   └── service.py
+│   │       ├── user_topic_progress/
+│   │       │   ├── model.py
+│   │       │   ├── repository.py
+│   │       │   ├── router.py
+│   │       │   ├── schema.py
+│   │       │   └── service.py
+│   │       ├── users/
+│   │       │   └── model.py
+│   │       └── vector_store/
+│   │           ├── chroma.py
+│   │           ├── router.py
+│   │           └── service.py
+│   └── storage/
+│       ├── chroma/
+│       ├── cvs/
+│       └── documents/
+├── app/
+│   ├── lib/
+│   ├── windows/
+│   ├── android/
+│   ├── ios/
+│   ├── linux/
+│   ├── macos/
+│   ├── pubspec.yaml
+│   ├── pubspec.lock
+│   ├── README.md
+│   ├── analysis_options.yaml
+│   └── test/
+├── storage/
+│   ├── cvs/
+│   └── documents/
+└── .gitignore
+
+9) Résumé ultra court pour Claude AI
+
+LearnSphere est une API FastAPI de support académique pour étudiants.  
+Elle permet de gérer des matières, sujets, documents PDF, extraire le texte, indexer dans Chroma, rechercher des informations, répondre à des questions via IA, générer des quiz, des flashcards, des résumés, gérer des conversations, et suivre la progression d’un étudiant.  
+Les fonctionnalités déjà présentes sont assez complètes. 
